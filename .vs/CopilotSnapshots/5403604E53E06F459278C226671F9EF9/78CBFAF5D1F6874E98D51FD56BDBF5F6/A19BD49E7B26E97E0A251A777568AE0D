@@ -1,0 +1,147 @@
+﻿namespace Puissance_4
+{
+    internal class Program
+    {
+        // Convertit un numéro de joueur en représentation du pion
+        static char PlayerToChar(int player)
+        {
+            return player == 1 ? 'X' : 'O';
+        }
+
+        // Initialise le plateau de jeu
+        static void NewGame(int[,] tab)
+        {
+            for (int i = 0; i < tab.GetLength(0); i++)
+            {
+                for (int j = 0; j < tab.GetLength(1); j++)
+                {
+                    tab[i, j] = 0;
+                }
+            }
+
+        }
+
+        // Affiche le plateau de jeu
+        static void DisplayGame(int[,] tab)
+        {
+            Console.WriteLine("  1   2   3   4   5   6   7");
+            for (int row = 0; row < tab.GetLength(0); row++)
+            {
+                Console.Write("|");
+                for (int column = 0; column < tab.GetLength(1); column++)
+                {
+                    char piece = tab[row, column] == 0 ? ' ' : PlayerToChar(tab[row, column]);
+                    Console.Write($" {piece} |");
+                }
+                Console.WriteLine();
+            }
+            Console.WriteLine(new string('-', tab.GetLength(1) * 4 + 1));
+        }
+
+        // Place un pion dans la colonne choisie, si elle n'est pas pleine.
+        static bool DropPiece(int[,] tab, int column, int player)
+        {
+            for (int row = tab.GetLength(0) - 1; row >= 0; row--)
+            {
+                if (tab[row, column] == 0)
+                {
+                    tab[row, column] = player;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        static bool HasWon(int[,] tab, int player)
+        {
+            int[] rowDirections = { 0, 1, 1, 1 };
+            int[] columnDirections = { 1, 0, 1, -1 };
+
+            for (int row = 0; row < tab.GetLength(0); row++)
+            {
+                for (int column = 0; column < tab.GetLength(1); column++)
+                {
+                    if (tab[row, column] != player)
+                    {
+                        continue;
+                    }
+
+                    for (int direction = 0; direction < rowDirections.Length; direction++)
+                    {
+                        int count = 1;
+                        int nextRow = row + rowDirections[direction];
+                        int nextColumn = column + columnDirections[direction];
+
+                        while (nextRow >= 0 && nextRow < tab.GetLength(0)
+                            && nextColumn >= 0 && nextColumn < tab.GetLength(1)
+                            && tab[nextRow, nextColumn] == player)
+                        {
+                            count++;
+                            nextRow += rowDirections[direction];
+                            nextColumn += columnDirections[direction];
+                        }
+
+                        if (count >= 4)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        static void Main(string[] args)
+        {
+            int[,] gameTab = new int[6, 7];
+            NewGame(gameTab);
+            int currentPlayer = 1;
+            int moves = 0;
+
+            while (moves < gameTab.Length)
+            {
+                DisplayGame(gameTab);
+                Console.WriteLine($"Joueur {currentPlayer} ({PlayerToChar(currentPlayer)}), choisissez une colonne (1-7) :");
+                string? input = Console.ReadLine();
+
+                if (!int.TryParse(input, out int chosenColumn)
+                    || chosenColumn < 1
+                    || chosenColumn > gameTab.GetLength(1))
+                {
+                    Console.WriteLine("Choix invalide. Entrez un nombre entre 1 et 7.");
+                    continue;
+                }
+
+                if (!DropPiece(gameTab, chosenColumn - 1, currentPlayer))
+                {
+                    Console.WriteLine("Cette colonne est pleine. Choisissez-en une autre.");
+                    continue;
+                }
+
+                moves++;
+                if (HasWon(gameTab, currentPlayer))
+                {
+                    DisplayGame(gameTab);
+                    Console.WriteLine($"Le joueur {PlayerToChar(currentPlayer)} a gagné !");
+                    return;
+                }
+
+                currentPlayer = currentPlayer == 1 ? 2 : 1;
+            }
+
+            DisplayGame(gameTab);
+            Console.WriteLine("Match nul ! Le plateau est plein.");
+        }
+
+    }
+}
+
+
+
+
+
+
+
+
